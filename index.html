@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MISSION JARVIS</title>
+
+<style>
+body {
+  background: #020914;
+  color: #00dfff;
+  font-family: Arial;
+  text-align: center;
+  padding: 20px;
+}
+h1 {
+  margin-top: 45px;
+  letter-spacing: 5px;
+  text-shadow: 0 0 15px #00dfff;
+}
+.orb {
+  width: 190px;
+  height: 190px;
+  border: 3px solid #00dfff;
+  border-radius: 50%;
+  margin: 65px auto 35px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  box-shadow: 0 0 30px #008cff;
+}
+button {
+  padding: 15px 30px;
+  background: #00334c;
+  color: #00dfff;
+  border: 1px solid #00dfff;
+  border-radius: 30px;
+  font-size: 17px;
+}
+#status, #reply {
+  margin: 25px 10px;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S</h1>
+<p>PERSONAL AI ASSISTANT</p>
+
+<div class="orb">JARVIS</div>
+
+<p id="status">SYSTEM READY</p>
+
+<button onclick="testVoice()">TEST VOICE</button>
+
+<br><br>
+
+<button onclick="startListening()">🎙️ TALK TO JARVIS</button>
+
+<p id="reply">Awaiting command...</p>
+
+<script>
+  
+ 
+function speak(message) {
+  window.speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(message);
+  const voices = window.speechSynthesis.getVoices();
+
+  // Prefer an available British male voice
+  const jarvisVoice =
+    voices.find(v =>
+      /male/i.test(v.name) &&
+      v.lang === "en-GB"
+    ) ||
+    voices.find(v =>
+      /male/i.test(v.name) &&
+      v.lang.startsWith("en")
+    ) ||
+    voices.find(v => v.lang === "en-GB") ||
+    voices.find(v => v.lang.startsWith("en"));
+
+  if (jarvisVoice) {
+    voice.voice = jarvisVoice;
+  }
+
+  voice.lang = "en-GB";
+  voice.rate = 1.30;
+  voice.pitch = 0.85;
+  voice.volume = 1;
+
+  document.getElementById("reply").innerText = message;
+
+  window.speechSynthesis.speak(voice);
+}
+
+
+function testVoice() {
+  speak("Hello sir. JARVIS is online and ready.");
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    speak("Sorry sir. Voice recognition is unavailable.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+
+  document.getElementById("status").innerText = "LISTENING...";
+
+  recognition.onresult = function(event) {
+    const command =
+      event.results[0][0].transcript.toLowerCase().trim();
+
+    document.getElementById("status").innerText =
+      "COMMAND RECEIVED";
+
+    processCommand(command);
+  };
+
+  recognition.onerror = function(event) {
+    document.getElementById("status").innerText =
+      "ERROR: " + event.error;
+  };
+
+  recognition.onend = function() {
+    if (document.getElementById("status").innerText === "LISTENING...") {
+      document.getElementById("status").innerText = "SYSTEM READY";
+    }
+  };
+
+  recognition.start();
+}
+
+function processCommand(command) {
+
+  if (command.includes("hello") ||
+      command.includes("hi jarvis")) {
+    speak("Hello sir. How can I help you?");
+  }
+
+  else if (command.includes("how are you")) {
+    speak("I am functioning perfectly, sir.");
+  }
+
+  else if (command.includes("time")) {
+    const time = new Date().toLocaleTimeString("en-IN");
+    speak("The current time is " + time);
+  }
+
+  else if (command.includes("date")) {
+    const date = new Date().toDateString();
+    speak("Today's date is " + date);
+  }
+
+  else if (command.includes("who is ronaldo")) {
+    speak("Cristiano Ronaldo is a Portuguese football legend and one of the greatest players in football history.");
+  }
+
+  else if (command.includes("open youtube")) {
+    speak("Opening YouTube, sir.");
+    setTimeout(() => {
+      window.location.href = "https://www.youtube.com";
+    }, 1500);
+  }
+
+  else if (command.includes("thank you")) {
+    speak("You're welcome, sir.");
+  }
+
+  else if (command.includes("goodbye")) {
+    speak("Goodbye sir. JARVIS standing by.");
+  }
+
+  else {
+    speak("Sorry sir. I don't understand that command yet.");
+  }
+}
+
+
+</script>
+
+</body>
+</html>
+
